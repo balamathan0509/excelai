@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ExcelAI – Smart Spreadsheet Automation System. Upload Excel/CSV files, auto-clean data, generate AI insights, create charts, and download processed files." />
+    <title>ExcelAI – Smart Spreadsheet Automation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+</head>
+<body>
+    <!-- ───── Settings Modal ───── -->
+    <div id="settingsModal" class="modal-overlay hidden">
+        <div class="modal-content animate-scale-in">
+            <div class="modal-header">
+                <h2>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Settings
+                </h2>
+                <button id="closeSettingsBtn" class="modal-close-btn" aria-label="Close settings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label for="geminiApiKey">Gemini API Key</label>
+                    <p class="setting-hint">Enter your Google Gemini API key to enable AI-powered features. Get one at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a></p>
+                    <div class="api-key-input-wrap">
+                        <input type="password" id="geminiApiKey" placeholder="AIza..." autocomplete="off" />
+                        <button id="toggleKeyVisibility" class="icon-btn" aria-label="Toggle visibility">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="apiKeyStatus" class="api-key-status"></div>
+                <button id="saveApiKeyBtn" class="btn btn-primary btn-full">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Save API Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ───── Report Modal ───── -->
+    <div id="reportModal" class="modal-overlay hidden">
+        <div class="modal-content modal-large animate-scale-in">
+            <div class="modal-header">
+                <h2>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    Generated Report
+                </h2>
+                <div class="modal-header-actions">
+                    <button class="btn btn-primary btn-sm" id="downloadPdfBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download PDF
+                    </button>
+                    <button id="closeReportBtn" class="modal-close-btn">&times;</button>
+                </div>
+            </div>
+            <div id="reportContent" class="modal-body report-body"></div>
+        </div>
+    </div>
+
+    <!-- ───── Explain Modal ───── -->
+    <div id="explainModal" class="modal-overlay hidden">
+        <div class="modal-content modal-large animate-scale-in">
+            <div class="modal-header">
+                <h2>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Data Explanation
+                </h2>
+                <button id="closeExplainBtn" class="modal-close-btn">&times;</button>
+            </div>
+            <div id="explainContent" class="modal-body report-body"></div>
+        </div>
+    </div>
+
+    <!-- ───── Toast Container ───── -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ───── App Layout ───── -->
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#brandGrad)" stroke-width="2.2">
+                        <defs><linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">ExcelAI</span>
+                    <span class="brand-tag">Business Intelligence</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="upload" id="navUpload">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Upload</span>
+                </button>
+                <button class="nav-item" data-section="dashboard" id="navDashboard" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="10" width="7" height="7" rx="1"/><rect x="3" y="13" width="7" height="4" rx="1"/><rect x="3" y="20" width="7" height="1" rx="0.5"/><rect x="14" y="20" width="7" height="1" rx="0.5"/></svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-section="preview" id="navPreview" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                    <span>Data Preview</span>
+                </button>
+                <button class="nav-item" data-section="insights" id="navInsights" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    <span>AI Insights</span>
+                </button>
+                <button class="nav-item" data-section="charts" id="navCharts" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>Charts</span>
+                </button>
+                <button class="nav-item" data-section="formula" id="navFormula" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="10" y1="2" x2="14" y2="22"/></svg>
+                    <span>Formulas</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="nav-item" id="settingsBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="topbar-title">
+                        <h1 id="sectionTitle">Upload File</h1>
+                        <span class="topbar-subtitle" id="sectionSubtitle">Import your spreadsheet to get started</span>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="ai-badge" id="aiBadge">
+                        <span class="ai-dot"></span>
+                        <span id="aiStatusText">AI Not Connected</span>
+                    </div>
+                    <button class="btn btn-download hidden" id="downloadBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download
+                    </button>
+                </div>
+            </header>
+
+            <!-- ─── Section: Upload ─── -->
+            <section class="content-section active" id="sectionUpload">
+                <div class="upload-container">
+                    <div class="upload-dropzone" id="dropzone">
+                        <div class="dropzone-inner">
+                            <div class="dropzone-icon">
+                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="url(#uploadGrad)" stroke-width="1.5">
+                                    <defs><linearGradient id="uploadGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <h3>Drop your spreadsheet here</h3>
+                            <p>or click to browse files</p>
+                            <div class="upload-formats">
+                                <span class="format-badge">.CSV</span>
+                                <span class="format-badge">.XLSX</span>
+                                <span class="format-limit">Max 5MB</span>
+                            </div>
+                            <input type="file" id="fileInput" accept=".csv,.xlsx" hidden />
+                        </div>
+                        <div class="dropzone-progress hidden" id="uploadProgress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <p id="uploadStatusText">Uploading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats Cards (shown after upload) -->
+                    <div class="stats-grid hidden" id="statsGrid">
+                        <div class="stat-card animate-slide-up" style="--delay: 0.1s">
+                            <div class="stat-icon stat-icon-rows">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statRows">0</span>
+                                <span class="stat-label">Rows</span>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-slide-up" style="--delay: 0.2s">
+                            <div class="stat-icon stat-icon-cols">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statCols">0</span>
+                                <span class="stat-label">Columns</span>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-slide-up" style="--delay: 0.3s">
+                            <div class="stat-icon stat-icon-file">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statFile">—</span>
+                                <span class="stat-label">File</span>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-slide-up" style="--delay: 0.4s">
+                            <div class="stat-icon stat-icon-ai">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6v6l4 2"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statStatus">Ready</span>
+                                <span class="stat-label">Status</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons after upload -->
+                    <div class="action-bar hidden" id="actionBar">
+                        <button class="btn btn-primary btn-action" id="btnAutoClean">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15l2 2 4-4"/></svg>
+                            Auto Clean
+                        </button>
+                        <button class="btn btn-secondary btn-action" id="btnExplain">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Explain Data
+                        </button>
+                        <button class="btn btn-accent btn-action" id="btnOneClickReport">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            ⚡ One Click Report
+                        </button>
+                        <button class="btn btn-secondary btn-action" id="btnReport">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Generate Report
+                        </button>
+                        <button class="btn btn-ghost btn-action" id="btnReset">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                            Reset Data
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── Section: Dashboard (Power BI Style) ─── -->
+            <section class="content-section" id="sectionDashboard">
+                <!-- Dashboard Header Bar -->
+                <div class="dash-header-bar">
+                    <div class="dash-header-left">
+                        <h2 class="dash-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="10" width="7" height="7" rx="1"/><rect x="3" y="13" width="7" height="8" rx="1"/></svg>
+                            Analytics Overview
+                        </h2>
+                        <span class="dash-file-name" id="dashFileName"></span>
+                    </div>
+                    <div class="dash-header-right">
+                        <button class="btn btn-accent btn-sm" id="dashOneClickReport">⚡ Report PDF</button>
+                        <button class="btn btn-primary btn-sm" id="dashAutoClean">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            Auto Clean
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Filter Alert -->
+                <div class="active-filter-alert hidden" id="dashActiveFilter">
+                    <div class="filter-alert-inner">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        <span>Filtered by: <strong id="dashFilterText"></strong></span>
+                    </div>
+                    <button class="btn-clear-filter" id="dashClearFilter">Clear Filter &times;</button>
+                </div>
+
+                <!-- Key Insight Banner -->
+                <div class="key-insight-banner hidden" id="dashKeyInsightBanner">
+                    <div class="key-insight-icon">💡</div>
+                    <div class="key-insight-content">
+                        <span class="key-insight-label">Key Insight</span>
+                        <span class="key-insight-text" id="dashKeyInsightText"></span>
+                    </div>
+                </div>
+
+                <!-- KPI Strip -->
+                <div class="dash-kpi-strip hidden" id="dashKpiStrip"></div>
+
+                <!-- Dashboard Grid: Charts Left, Insights Right -->
+                <div class="dash-grid">
+                    <!-- Left: Mini Charts -->
+                    <div class="dash-col-main">
+                        <div class="dash-section-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            Visualizations
+                            <span class="dash-section-badge" id="dashChartCount">0 charts</span>
+                        </div>
+                        <div class="dash-charts-grid" id="dashChartsGrid">
+                            <div class="dash-loader" id="dashChartsLoader">
+                                <!-- Skeleton Layout for Dashboard Charts -->
+                                <div class="skeleton-chart-card">
+                                    <div class="skeleton-shimmer"></div>
+                                    <div class="skeleton-box title" style="width: 40%"></div>
+                                    <div class="skeleton-box graph" style="height: 140px; margin-top: 10px;"></div>
+                                </div>
+                                <div class="skeleton-chart-card">
+                                    <div class="skeleton-shimmer"></div>
+                                    <div class="skeleton-box title" style="width: 50%"></div>
+                                    <div class="skeleton-box graph" style="height: 140px; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right: Insights + Column Health -->
+                    <div class="dash-col-side">
+                        <!-- Top Insights -->
+                        <div class="dash-panel">
+                            <div class="dash-section-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                Top Insights
+                            </div>
+                            <div id="dashInsightsList" class="dash-insights-list">
+                                <div class="dash-loader" id="dashInsightsLoader">
+                                    <!-- Skeleton for Insights -->
+                                    <div class="skeleton-row"><div class="skeleton-shimmer"></div><div class="skeleton-box icon" style="width:24px;height:24px;border-radius:12px;"></div><div class="skeleton-wrap"><div class="skeleton-box text" style="width:80%"></div><div class="skeleton-box text" style="width:50%"></div></div></div>
+                                    <div class="skeleton-row"><div class="skeleton-shimmer"></div><div class="skeleton-box icon" style="width:24px;height:24px;border-radius:12px;"></div><div class="skeleton-wrap"><div class="skeleton-box text" style="width:90%"></div><div class="skeleton-box text" style="width:40%"></div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Column Health -->
+                        <div class="dash-panel">
+                            <div class="dash-section-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                                Column Health
+                            </div>
+                            <div id="dashColumnHealth" class="dash-column-health">
+                                <div class="dash-loader" id="dashColumnsLoader">
+                                    <div class="skeleton-row"><div class="skeleton-shimmer"></div><div class="skeleton-box icon" style="width:12px;height:12px;border-radius:6px;"></div><div class="skeleton-wrap"><div class="skeleton-box text" style="width:60%"></div></div></div>
+                                    <div class="skeleton-row"><div class="skeleton-shimmer"></div><div class="skeleton-box icon" style="width:12px;height:12px;border-radius:6px;"></div><div class="skeleton-wrap"><div class="skeleton-box text" style="width:70%"></div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Data Quality -->
+                        <div class="dash-panel">
+                            <div class="dash-section-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                Data Quality
+                            </div>
+                            <div id="dashQuality" class="dash-quality">
+                                <div class="dash-quality-ring">
+                                    <svg viewBox="0 0 100 100">
+                                        <defs><linearGradient id="dashQualGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#06b6d4"/>
+                                        </linearGradient></defs>
+                                        <circle class="quality-ring-bg" cx="50" cy="50" r="45"/>
+                                        <circle class="quality-ring-fill" id="dashQualityRing" cx="50" cy="50" r="45" style="stroke-dashoffset: 283"/>
+                                    </svg>
+                                    <div class="quality-score-text" id="dashQualityScore">—</div>
+                                </div>
+                                <span class="dash-quality-label" id="dashQualityLabel">Upload data to see score</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── Section: Data Preview ─── -->
+            <section class="content-section" id="sectionPreview">
+                <div class="section-toolbar">
+                    <div class="toolbar-info">
+                        <span id="tableInfo">No data loaded</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <div class="table-search-wrap">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="tableSearch" placeholder="Search rows..." autocomplete="off" />
+                        </div>
+                        <div class="pagination" id="pagination"></div>
+                    </div>
+                </div>
+                <!-- Cleaning Report -->
+                <div class="cleaning-report hidden" id="cleaningReport">
+                    <h3>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Cleaning Report
+                    </h3>
+                    <div id="cleaningReportItems"></div>
+                </div>
+                <div class="table-wrapper" id="tableWrapper">
+                    <div class="empty-state premium-empty" id="tableEmpty">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="20" y="20" width="80" height="80" rx="4" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="2"/>
+                            <path d="M40 40H80M40 60H80M40 80H60" stroke="var(--text-muted)" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="80" cy="80" r="16" fill="var(--glass-bg)" stroke="var(--accent-primary)" stroke-width="2"/>
+                            <path d="M75 80L78 83L85 76" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <p>Upload a file to preview data here</p>
+                    </div>
+                    <table class="data-table hidden" id="dataTable">
+                        <thead id="dataTableHead"></thead>
+                        <tbody id="dataTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ─── Section: AI Insights ─── -->
+            <section class="content-section" id="sectionInsights">
+                <!-- Key Insight Banner -->
+                <div class="key-insight-banner hidden" id="keyInsightBanner">
+                    <div class="key-insight-icon">💡</div>
+                    <div class="key-insight-content">
+                        <span class="key-insight-label">Key Insight</span>
+                        <span class="key-insight-text" id="keyInsightText"></span>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid hidden" id="kpiGrid"></div>
+
+                <!-- Column Highlights -->
+                <div class="column-highlights hidden" id="columnHighlights">
+                    <h3 class="section-heading">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        Column Importance
+                    </h3>
+                    <div id="columnHighlightItems"></div>
+                </div>
+
+                <div class="insights-grid" id="insightsGrid">
+                    <div class="empty-state premium-empty">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="60" cy="60" r="40" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="2"/>
+                            <path d="M50 45L70 45M45 60L75 60M55 75L65 75" stroke="var(--text-muted)" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M75 35L85 25M85 25L95 35M85 25L85 45" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="85" cy="25" r="4" fill="var(--accent-primary)"/>
+                        </svg>
+                        <p>Upload a file and configure your Gemini API key to see AI insights</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── Section: Charts ─── -->
+            <section class="content-section" id="sectionCharts">
+                <div class="charts-container" id="chartsContainer">
+                    <div class="empty-state premium-empty">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="20" y="30" width="80" height="60" rx="4" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="2"/>
+                            <path d="M30 70V50M50 70V40M70 70V60M90 70V45" stroke="var(--text-muted)" stroke-width="6" stroke-linecap="round"/>
+                            <path d="M30 40L50 30L70 45L90 25" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="90" cy="25" r="4" fill="var(--accent-primary)"/>
+                        </svg>
+                        <p>Charts will appear here after AI analysis</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── Section: Formula ─── -->
+            <section class="content-section" id="sectionFormula">
+                <div class="formula-container">
+                    <div class="formula-card">
+                        <div class="formula-header">
+                            <h3>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                Formula Builder
+                            </h3>
+                            <p>Create new computed columns using simple expressions</p>
+                        </div>
+                        <div class="formula-input-group">
+                            <input type="text" id="formulaInput" placeholder='e.g. Total = price * quantity' autocomplete="off" />
+                            <button class="btn btn-primary" id="applyFormulaBtn">Apply</button>
+                        </div>
+                        <div class="formula-help">
+                            <h4>📝 Examples</h4>
+                            <div class="formula-examples">
+                                <code>Total = quantity * unit_price</code>
+                                <code>Profit = revenue - cost</code>
+                                <code>Tax = total * 0.18</code>
+                                <code>Discount = price * 0.1</code>
+                            </div>
+                            <h4 style="margin-top:1rem">📋 Available Columns</h4>
+                            <div class="available-columns" id="availableColumns">
+                                <span class="column-badge">Upload a file first</span>
+                            </div>
+                        </div>
+                        <div class="formula-result hidden" id="formulaResult"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/table.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/upload.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

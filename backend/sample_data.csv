@@ -1,0 +1,51 @@
+Date,Region,Product,Quantity,Unit Price,Sales Rep,Customer Type
+2024-01-05,North,Laptop,3,899.99,Alice Johnson,Enterprise
+2024-01-08,South,Tablet,7,449.50,Bob Smith,Retail
+2024-01-12,East,Laptop,2,899.99,Carol Davis,Enterprise
+2024-01-15,West, Monitor,5,329.00,David Lee,SMB
+2024-01-18,North,Keyboard,15,79.99,Alice Johnson,Retail
+2024-01-22,South,Laptop,4,899.99, Eve Martinez,Enterprise
+2024-01-25,East,Mouse,20,39.99,Carol Davis,Retail
+2024-02-01,West,Tablet,6,449.50,David Lee,SMB
+2024-02-04,North,Laptop,1,899.99,Alice Johnson,Enterprise
+2024-02-08,South,Monitor,8,329.00,Bob Smith,Retail
+2024-02-12,East,Keyboard,12,79.99,Carol Davis,SMB
+2024-02-15,West,Mouse,25,39.99,David Lee,Retail
+2024-02-18,North,Tablet,,449.50,Alice Johnson,Enterprise
+2024-02-22,South,Laptop,5,899.99,Bob Smith,SMB
+2024-02-25,East,Monitor,3,329.00,Carol Davis,Enterprise
+2024-03-01,West,Keyboard,18,79.99,David Lee,Retail
+2024-03-05,North,Mouse,30,39.99,Alice Johnson,Retail
+2024-03-08,South,Tablet,2,449.50,Bob Smith,SMB
+2024-03-12,East,Laptop,1,899.99,Carol Davis,Enterprise
+2024-03-15,West,Monitor,,329.00,David Lee,Retail
+2024-03-18,North,Keyboard,10,79.99,Alice Johnson,SMB
+2024-03-22,South,Mouse,22,39.99,Eve Martinez,Retail
+2024-03-25,East,Tablet,9,449.50,Carol Davis,Enterprise
+2024-03-28,West,Laptop,3,899.99,David Lee,SMB
+2024-04-02,North,Monitor,6, 329.00,Alice Johnson,Retail
+2024-04-05,South,Keyboard,14,79.99,Bob Smith,Enterprise
+2024-04-08,East,Mouse,18,39.99,Carol Davis,SMB
+2024-04-12,West,Tablet,7,449.50,David Lee,Retail
+2024-04-15,North,Laptop,2,899.99,Alice Johnson,Enterprise
+2024-04-18,South,Monitor,4,329.00,Bob Smith,Retail
+2024-04-22,East,Keyboard,,79.99,Carol Davis,SMB
+2024-04-25,West,Mouse,28,39.99,David Lee,Retail
+2024-04-28,North,Tablet,5,449.50,Alice Johnson,Enterprise
+2024-05-01,South,Laptop,6,899.99,Eve Martinez,SMB
+2024-05-05,East,Monitor,9,329.00,Carol Davis,Retail
+2024-05-08,West,Keyboard,11,79.99,David Lee,Enterprise
+2024-05-12,North,Mouse,35,39.99,Alice Johnson,Retail
+2024-05-15,South,Tablet,3,449.50,Bob Smith,SMB
+2024-05-18,East,Laptop,4,899.99,Carol Davis,Enterprise
+2024-05-22,West,Monitor,7,329.00,David Lee,Retail
+2024-01-08,South,Tablet,7,449.50,Bob Smith,Retail
+2024-01-22,South,Laptop,4,899.99, Eve Martinez,Enterprise
+2024-05-25,North,Keyboard,16,79.99,Alice Johnson,SMB
+2024-05-28,South,Mouse,19,39.99,Bob Smith,Retail
+2024-06-01,East,Tablet,8,449.50,Carol Davis,Enterprise
+2024-06-05,West,Laptop,2,899.99,David Lee,SMB
+2024-06-08,North,Monitor,5,,Alice Johnson,Retail
+2024-06-12,South,Keyboard,13,79.99,Eve Martinez,Enterprise
+2024-06-15,East,Mouse,24,39.99,Carol Davis,SMB
+2024-06-18,West,Tablet,6,449.50,David Lee,Retail
